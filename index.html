@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>MONITOR ERP 2.0</title>
+<title>MONITOR ERP 3.0</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -11,8 +11,6 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
 body{background:#f4f6f9;}
 
-/* HOME PAGE */
-#homePage{display:block;}
 header{background:#2c3e50;color:white;padding:20px 0;position:fixed;width:100%;}
 nav{display:flex;justify-content:space-between;align-items:center;width:90%;margin:auto;}
 nav ul{display:flex;list-style:none;}
@@ -27,10 +25,8 @@ text-align:center;
 background:linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
 url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e') center/cover;
 color:white;
-height:950px;
+height:900px;
 }
-
-.hero h2{font-size:48px;margin-bottom:20px;}
 
 .btn{
 padding:12px 25px;
@@ -43,22 +39,6 @@ cursor:pointer;
 
 section{padding:60px 10%;text-align:center;}
 
-.cards{
-display:flex;
-justify-content:center;
-flex-wrap:wrap;
-margin-top:40px;
-}
-
-.card{
-background:white;
-width:280px;
-padding:20px;
-margin:15px;
-border-radius:10px;
-box-shadow:0 4px 10px rgba(0,0,0,0.1);
-}
-
 footer{
 background:#2c3e50;
 color:white;
@@ -66,8 +46,6 @@ text-align:center;
 padding:20px;
 margin-top:40px;
 }
-
-/* WIP TOOL PAGE */
 
 #wipPage{
 display:none;
@@ -86,11 +64,7 @@ border-radius:10px;
 margin:auto;
 }
 
-button{
-padding:8px 15px;
-margin:5px;
-cursor:pointer;
-}
+button{padding:8px 15px;margin:5px;cursor:pointer;}
 
 #progressContainer{
 width:100%;
@@ -111,114 +85,71 @@ transition:0.4s;
 
 <body>
 
-<!-- HOME PAGE -->
-
 <div id="homePage">
 
 <header>
 <nav>
-
-<h1>
-<img src="logo.png" style="height:50px;margin-right:10px;">
-</h1>
-
+<div style="text-align:center;">
+    <img src="logo.png" alt="Logo" style="height:60px;"><br>
+    <h1></h1>
+</div>
 <ul>
 <li><a href="#homePage">Home</a></li>
 <li><a href="#about">About</a></li>
-<li><a href="#services">Services</a></li>
 <li><a href="#contact">Contact</a></li>
 </ul>
-
 </nav>
 </header>
 
 <div class="hero">
 <div>
-
 <h2 style="color:orange;">SAKTHI AUTO COMPONENT LIMITED</h2>
-
 <p style="font-size:35px;color:#A9A9A9;font-weight:bold;">WIP Report</p>
-
 <br><br>
-
 <button class="btn" onclick="openTool()">Get Started</button>
-
 </div>
 </div>
 
 <section id="about">
 <h2>About Us</h2>
-
-<p>
-My World is a platform designed to build modern web tools and applications.
-Our goal is to simplify automation, reporting systems,
-and productivity tools.
-</p>
-
-</section>
-
-<section id="services">
-
-<h2>Our Services</h2>
-
-<div class="cards">
-
-<div class="card">
-<h3>Web Design</h3>
-<p>Beautiful and modern website designs.</p>
-</div>
-
-<div class="card">
-<h3>Development</h3>
-<p>Fast and responsive web development.</p>
-</div>
-
-<div class="card">
-<h3>SEO</h3>
-<p>Optimize your website for search engines.</p>
-</div>
-
-</div>
+<p>ERP Automation and Reporting Tools</p>
 </section>
 
 <section id="contact">
-
-<h2>Contact Us</h2>
-
+<h2>Contact</h2>
 <p>Phone : +919629034649</p>
 <p>Email : aritamil001@gmail.com</p>
-
 </section>
 
 <footer>
-<p>© 2026 MyWorld | All Rights Reserved</p>
+<p>© 2026 MyWorld</p>
 </footer>
 
 </div>
 
-<!-- WIP TOOL PAGE -->
-
 <div id="wipPage">
-
 <div class="container">
 
 <h2>WIP Stock Auto Report</h2>
 
-<label>Upload Manufacturing File:</label><br>
+<label>Manufacturing File</label><br>
 <input type="file" id="mfgFile"><br><br>
 
-<label>Upload Rejection File:</label><br>
+<label>Rejection File</label><br>
 <input type="file" id="rejFile"><br><br>
 
-<button onclick="processFiles()">Generate WIP Report</button>
+<label>Workcenter File</label><br>
+<input type="file" id="workcenterFile"><br><br>
 
-<button id="downloadBtn" onclick="downloadExcel()" disabled>
+<button id="processBtn" onclick="processFiles()">Generate Report</button>
+
+<button onclick="downloadExcel()" id="downloadBtn" disabled>
 Download Excel
 </button>
 
 <button onclick="goHome()">Back</button>
 
-<br><br>
+<p id="loadingText" style="display:none;">Processing files...</p>
 
 <div id="progressContainer">
 <div id="progressBar"></div>
@@ -231,8 +162,6 @@ Download Excel
 
 <script>
 
-/* PAGE SWITCH */
-
 function openTool(){
 document.getElementById("homePage").style.display="none";
 document.getElementById("wipPage").style.display="block";
@@ -243,80 +172,70 @@ document.getElementById("homePage").style.display="block";
 document.getElementById("wipPage").style.display="none";
 }
 
-/* PROGRESS BAR */
-
 function updateProgress(p){
 document.getElementById("progressBar").style.width=p+"%";
 document.getElementById("progressText").innerText="Progress: "+p+"%";
 }
 
-/* REMOVE PREFIX 0-0 */
-
 function cleanPart(part){
-
 if(!part) return "";
-
-part = part.toString().trim();
-
-if(part.startsWith("0-0 ")){
-return part.replace("0-0 ","");
-}
-
+part=part.toString().trim();
+if(part.startsWith("0-0 ")) return part.replace("0-0 ","");
 return part;
-
 }
 
 let finalData=[];
 
-/* READ EXCEL */
-
 function readExcel(file,callback){
-
 let reader=new FileReader();
-
 reader.onload=function(e){
-
 let data=new Uint8Array(e.target.result);
-
 let workbook=XLSX.read(data,{type:'array'});
-
 let sheet=workbook.Sheets[workbook.SheetNames[0]];
-
-let json=XLSX.utils.sheet_to_json(sheet);
-
+let json=XLSX.utils.sheet_to_json(sheet,{defval:""});
 callback(json);
-
 };
-
 reader.readAsArrayBuffer(file);
-
 }
-
-/* PROCESS FILES */
 
 function processFiles(){
 
-let mfgFile=document.getElementById("mfgFile").files[0];
-let rejFile=document.getElementById("rejFile").files[0];
+let btn=document.getElementById("processBtn");
+btn.disabled=true;
+document.getElementById("loadingText").style.display="block";
 
-if(!mfgFile || !rejFile){
-alert("Please upload both files");
+let mfg=document.getElementById("mfgFile").files[0];
+let rej=document.getElementById("rejFile").files[0];
+let wc=document.getElementById("workcenterFile").files[0];
+
+if(!mfg||!rej||!wc){
+alert("Upload all files");
+btn.disabled=false;
 return;
 }
 
 updateProgress(20);
 
-readExcel(mfgFile,function(mfgData){
+readExcel(mfg,function(mfgData){
+
+updateProgress(40);
+
+readExcel(rej,function(rejData){
 
 updateProgress(60);
 
-readExcel(rejFile,function(rejData){
+readExcel(wc,function(wcData){
 
-updateProgress(90);
+updateProgress(80);
 
-calculate(mfgData,rejData);
+calculate(mfgData,rejData,wcData);
 
 updateProgress(100);
+
+btn.disabled=false;
+document.getElementById("loadingText").style.display="none";
+
+});
 
 });
 
@@ -324,125 +243,192 @@ updateProgress(100);
 
 }
 
-/* CALCULATE WIP */
-
-function calculate(mfgData,rejData){
+function calculate(mfgData,rejData,wcData){
 
 finalData=[];
 
+/* FAST LOOKUP MAPS */
+let rejMap={};
+rejData.forEach(r=>{
+let key=r["M-order"]+"_"+r["Op."]+"_"+cleanPart(r["Part number"]);
+rejMap[key]=Number(r["Rejected qty"])||0;
+});
+
+let wcMap={};
+wcData.forEach(r=>{
+wcMap[r["Work center"]] = {
+dept:r["Name"],
+category:r["Category"]
+};
+});
+
 let prevQty={};
+let pendingMap={};
+
+mfgData.sort((a,b)=>{
+let orderA=a["Order no."].toString();
+let orderB=b["Order no."].toString();
+let opA=Number(a["Op."])||0;
+let opB=Number(b["Op."])||0;
+
+return orderA.localeCompare(orderB) || opA-opB;
+});
 
 mfgData.forEach(row=>{
 
 let partNo=cleanPart(row["Level/Part number"]);
 let orderNo=row["Order no."];
-let workCenter=row["WC"];
-let opNo=row["Op."];
+let wc=row["WC"];
+let op=row["Op."];
 
-let rejectionRow=rejData.find(r=>
-r["M-order"]==orderNo &&
-r["Op."]==opNo &&
-cleanPart(r["Part number"])==partNo
-);
+let rejKey=orderNo+"_"+op+"_"+partNo;
+let rejection=rejMap[rejKey]||0;
 
-let rejection=rejectionRow ? rejectionRow["Rejected qty"] : 0;
+let wcInfo=wcMap[wc]||{};
+let dept=wcInfo.dept||"";
+let category=wcInfo.category||"";
 
-let reportQty=row["Rep. qty"] || 0;
-
-let finalQty=reportQty + rejection;
+let reportQty=Number(row["Rep. qty"])||0;
+let finalQty=reportQty+rejection;
 
 let key=orderNo+"_"+partNo;
 
-let previous=prevQty[key] || 0;
+if(prevQty[key]===undefined){
+prevQty[key]=finalQty;
+return;
+}
 
-let wip=previous-finalQty;
-
-if(wip<0) wip=0;
-
+let previous=prevQty[key];
+let wip=Math.max(previous-finalQty,0);
 prevQty[key]=finalQty;
 
-if(wip>0){
+/* Pending Logic */
+if(!category){
+pendingMap[key]=(pendingMap[key]||0)+wip;
+return;
+}
 
+wip += (pendingMap[key]||0);
+pendingMap[key]=0;
+
+if(wip>0){
 finalData.push({
+"Op No":op,
 "Order No":orderNo,
-"Op No":opNo,
 "Part Number":partNo,
-"Work Center":workCenter,
+"Part Name": row["Part name"],
+"Work Center":wc,
+"Department":dept,
+"Category":category,
 "WIP Stock":wip
 });
-
 }
 
 });
 
 document.getElementById("downloadBtn").disabled=false;
-
 alert("Report Generated!");
 
 }
 
-/* DOWNLOAD EXCEL WITH PIVOT */
+function createPivotMatrix(){
+
+let parts=[...new Set(finalData.map(r=>r["Part Number"]))];
+let wcs=[...new Set(finalData.map(r=>r["Work Center"]))];
+
+let matrix=[];
+let header=["Part Number",...wcs,"PART WISE GRAND TOTAL"];
+matrix.push(header);
+
+parts.forEach(p=>{
+let row=[p];
+let total=0;
+
+wcs.forEach(w=>{
+let val=finalData
+.filter(r=>r["Part Number"]==p && r["Work Center"]==w)
+.reduce((s,r)=>s+r["WIP Stock"],0);
+row.push(val);
+total+=val;
+});
+
+row.push(total);
+matrix.push(row);
+});
+
+let totalRow=["WC WISE GRAND TOTAL"];
+
+wcs.forEach(w=>{
+let colTotal=finalData
+.filter(r=>r["Work Center"]==w)
+.reduce((s,r)=>s+r["WIP Stock"],0);
+totalRow.push(colTotal);
+});
+
+let grand=totalRow.slice(1).reduce((a,b)=>a+b,0);
+totalRow.push(grand);
+
+matrix.push(totalRow);
+
+return matrix;
+
+}
+function displayPivot(summary) {
+    let html = "<table border='1'><tr><th>Department</th><th>WIP</th></tr>";
+
+    let total = 0;
+
+    for (let dept in summary) {
+        html += `<tr><td>${dept}</td><td>${summary[dept]}</td></tr>`;
+        total += summary[dept];
+    }
+
+    html += `<tr><th>Total</th><th>${total}</th></tr>`;
+    html += "</table>";
+
+    document.getElementById("pivot").innerHTML = html;
+}
 
 function downloadExcel(){
 
 if(finalData.length===0){
-alert("No data to export");
+alert("No Data");
 return;
 }
 
-let workbook=XLSX.utils.book_new();
-
-/* SHEET 1 NORMAL */
+let wb=XLSX.utils.book_new();
 
 let sheet1=XLSX.utils.json_to_sheet(finalData);
+XLSX.utils.book_append_sheet(wb,sheet1,"WIP_Details");
 
-XLSX.utils.book_append_sheet(workbook,sheet1,"WIP_Details");
+let pivot=createPivotMatrix();
+let sheet2=XLSX.utils.aoa_to_sheet(pivot);
+XLSX.utils.book_append_sheet(wb,sheet2,"WIP_Pivot");
 
-/* PIVOT TABLE */
+// Get current date & time
+let now = new Date();
 
-let pivot={};
-let workCenters=new Set();
+// Convert to 12-hour format
+let hours = now.getHours();
+let ampm = hours >= 12 ? "PM" : "AM";
+hours = hours % 12;
+hours = hours ? hours : 12; // 0 becomes 12
 
-finalData.forEach(row=>{
+// Format: DD-MM-YYYY_HH-MM-SS_AM/PM
+let formattedDate =
+    ("0" + now.getDate()).slice(-2) + "-" +
+    ("0" + (now.getMonth() + 1)).slice(-2) + "-" +
+    now.getFullYear() + "_" +
+    ("0" + hours).slice(-2) + "-" +
+    ("0" + now.getMinutes()).slice(-2) + "-" +
+    ("0" + now.getSeconds()).slice(-2) + "_" +
+    ampm;
 
-let part=row["Part Number"];
-let wc=row["Work Center"];
-let qty=row["WIP Stock"];
+// File name
+let fileName = "WIP_Report_" + formattedDate + ".xlsx";
 
-workCenters.add(wc);
-
-if(!pivot[part]){
-pivot[part]={};
-}
-
-pivot[part][wc]=(pivot[part][wc]||0)+qty;
-
-});
-
-let headers=["Part Number",...Array.from(workCenters)];
-
-let pivotData=[headers];
-
-for(let part in pivot){
-
-let row=[part];
-
-headers.slice(1).forEach(wc=>{
-row.push(pivot[part][wc]||0);
-});
-
-pivotData.push(row);
-
-}
-
-let sheet2=XLSX.utils.aoa_to_sheet(pivotData);
-
-XLSX.utils.book_append_sheet(workbook,sheet2,"WIP_Pivot");
-
-/* DOWNLOAD */
-
-XLSX.writeFile(workbook,"WIP_Report.xlsx");
-
+// Save file
+XLSX.writeFile(wb, fileName);
 }
 
 </script>
